@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MG+ Performance Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#141c32;--navy-mid:#1e2a4a;
+  --pink:#e8547a;--green:#16a34a;--red:#dc2626;
+  --purple:#6d28d9;--teal:#0f6e56;--amber:#d97706;
+  --text:#1a1a2e;--text-sec:#6b7280;--text-light:#9ca3af;
+  --border:#e5e7eb;--border-strong:#d1d5db;
+  --bg:#f7f6f3;--surface:#fff;--surface2:#f3f2ef;
+  --radius:14px;--radius-sm:9px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 4px 14px rgba(0,0,0,.06);
+  --shadow-lg:0 8px 30px rgba(0,0,0,.11);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* TOPBAR */
+.topbar{background:var(--navy);height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;position:sticky;top:0;z-index:300}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-text{font-family:'DM Serif Display',serif;font-size:1.25rem;color:#fff}
+.logo-text span{color:var(--pink)}
+.logo-tag{background:var(--pink);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.06em}
+.topbar-right{font-size:12px;color:rgba(255,255,255,.4)}
+
+/* PHASE BAR */
+.phase-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;gap:0;position:sticky;top:58px;z-index:200;overflow-x:auto}
+.ptab{padding:13px 16px;font-size:13px;font-weight:500;color:var(--text-sec);cursor:pointer;border-bottom:3px solid transparent;transition:all .15s;display:flex;align-items:center;gap:7px;white-space:nowrap;flex-shrink:0}
+.ptab:hover{color:var(--text)}
+.ptab.act-staff{color:var(--navy);border-bottom-color:var(--navy)}
+.ptab.act-sup{color:var(--purple);border-bottom-color:var(--purple)}
+.ptab.act-hist{color:var(--teal);border-bottom-color:var(--teal)}
+.pbadge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px}
+.pb-staff{background:#eef0f7;color:var(--navy)}
+.pb-sup{background:#f3f0ff;color:var(--purple)}
+.pb-hist{background:#e6f7f3;color:var(--teal)}
+.pdiv{width:1px;height:18px;background:var(--border);margin:0 2px;flex-shrink:0}
+
+/* SHEETS CONFIG BANNER */
+.config-banner{background:#fffbeb;border:1px solid #fcd34d;border-radius:var(--radius);padding:14px 18px;margin-bottom:1.5rem;display:flex;align-items:flex-start;gap:12px}
+.config-banner.hidden{display:none}
+.cb-icon{font-size:20px;flex-shrink:0;margin-top:1px}
+.cb-title{font-size:13px;font-weight:600;color:#92400e;margin-bottom:4px}
+.cb-sub{font-size:12px;color:#b45309;line-height:1.5}
+.cb-url{width:100%;margin-top:8px;padding:8px 12px;border:1px solid #fcd34d;border-radius:var(--radius-sm);font-size:12px;font-family:'DM Sans',sans-serif;background:#fff;color:var(--text)}
+.cb-url:focus{outline:none;border-color:var(--amber)}
+.cb-btn{margin-top:8px;padding:7px 14px;background:var(--amber);color:#fff;border:none;border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* SHELL */
+.shell{max-width:820px;margin:0 auto;padding:2rem 1.5rem 5rem}
+.panel{display:none}.panel.active{display:block}
+
+/* STEP HEADER */
+.step-hd{display:flex;align-items:flex-start;gap:12px;margin-bottom:1.25rem}
+.step-num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:2px}
+.sn-staff{background:var(--navy);color:#fff}
+.sn-sup{background:var(--purple);color:#fff}
+.sn-hist{background:var(--teal);color:#fff}
+.step-title{font-size:1rem;font-weight:600;color:var(--navy)}
+.step-sub{font-size:12px;color:var(--text-sec);margin-top:2px;line-height:1.5}
+
+/* IDENTITY */
+.id-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:2rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;box-shadow:var(--shadow)}
+@media(max-width:580px){.id-card{grid-template-columns:1fr}}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-sec);margin-bottom:6px}
+.field input,.field select{width:100%;padding:10px 14px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);background:var(--surface);transition:border-color .15s;appearance:none}
+.field input:focus,.field select:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 3px rgba(232,84,122,.1)}
+.field input[readonly]{background:var(--surface2);color:var(--text-sec)}
+
+/* CAT CARD */
+.cat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px}
+.cat-hd{padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.cat-hd-l{display:flex;align-items:center;gap:10px}
+.cat-icon{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:19px}
+.cat-name{font-family:'DM Serif Display',serif;font-size:1.1rem;color:#fff}
+.cat-wt{font-size:11px;color:rgba(255,255,255,.55);margin-top:1px}
+.cat-pill{background:rgba(255,255,255,.16);border-radius:20px;padding:4px 13px;font-size:13px;font-weight:700;color:#fff;min-width:60px;text-align:center}
+.sl{padding:10px 18px 5px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-light);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;background:var(--surface2)}
+.sl-pts{color:var(--pink);font-weight:700}
+.cat-note{padding:9px 18px;font-size:11px;color:var(--text-light);background:var(--surface2);border-top:1px solid var(--border)}
+
+/* Q ROW */
+.q-row{padding:13px 18px;border-bottom:1px solid var(--border)}
+.q-row:last-child{border-bottom:none}
+.q-text{font-size:13.5px;font-weight:500;color:var(--text);margin-bottom:9px;line-height:1.45}
+.options{display:flex;flex-direction:column;gap:5px}
+.opt{display:flex;align-items:center;gap:10px;padding:8px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .14s;background:var(--surface);user-select:none}
+.opt:hover{border-color:var(--border-strong);background:var(--surface2)}
+.opt.sel-s{border-color:var(--navy);background:#eef0f7}
+.opt.sel-s .odot{background:var(--navy);border-color:var(--navy)}
+.opt.sel-s .odot::after{opacity:1}
+.opt.sel-u{border-color:var(--purple);background:#f5f3ff}
+.opt.sel-u .odot{background:var(--purple);border-color:var(--purple)}
+.opt.sel-u .odot::after{opacity:1}
+.odot{width:15px;height:15px;border-radius:50%;border:2px solid var(--border-strong);background:#fff;flex-shrink:0;position:relative}
+.odot::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:#fff;opacity:0}
+.opt-txt{flex:1;font-size:13px;color:var(--text)}
+.opt-pts{font-size:11px;font-weight:700;color:var(--text-sec);background:var(--surface2);padding:2px 7px;border-radius:9px}
+
+/* COUNT ROW */
+.cnt-row{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.cnt-row:last-child{border-bottom:none}
+.cnt-q{flex:1;font-size:13.5px;font-weight:500;color:var(--text);line-height:1.4}
+.cnt-sub{font-size:11px;color:var(--text-sec);margin-top:2px;font-weight:400}
+.cnt-ctrl{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.cnt-btn{width:28px;height:28px;border:1px solid var(--border-strong);border-radius:6px;font-size:15px;cursor:pointer;background:var(--surface);color:var(--text-sec);display:flex;align-items:center;justify-content:center;transition:all .12s}
+.cnt-btn:hover{border-color:var(--navy);color:var(--navy);background:var(--surface2)}
+.cnt-val{font-size:15px;font-weight:700;color:var(--text);min-width:22px;text-align:center}
+.cnt-rate{font-size:10px;color:var(--text-light)}
+
+/* BRAND */
+.brand-grp{padding:13px 18px;border-bottom:1px solid var(--border)}
+.brand-grp:last-child{border-bottom:none}
+.brand-q{font-size:13.5px;font-weight:500;color:var(--text);margin-bottom:10px;line-height:1.45}
+.brand-items{display:flex;flex-direction:column;gap:8px}
+.brand-item{display:flex;align-items:center;gap:10px}
+.brand-lbl{font-size:13px;color:var(--text-sec);flex:1}
+
+/* RATING */
+.rat-row{padding:13px 18px;border-bottom:1px solid var(--border)}
+.rat-row:last-child{border-bottom:none}
+.rat-q{font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px}
+.rat-desc{font-size:11px;color:var(--text-sec);margin-bottom:9px;line-height:1.5}
+.rat-scale{display:flex;gap:6px;align-items:center}
+.rat-pole{font-size:10px;color:var(--text-light);white-space:nowrap}
+.rat-btns{display:flex;gap:5px;flex:1;justify-content:center}
+.rbtn{width:38px;height:38px;border:1.5px solid var(--border-strong);border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;background:var(--surface);color:var(--text-sec);transition:all .12s;font-family:'DM Sans',sans-serif}
+.rbtn:hover{border-color:var(--purple);color:var(--purple);background:#f5f3ff}
+.rbtn.sel{background:var(--purple);color:#fff;border-color:var(--purple);transform:scale(1.07)}
+
+/* CHAR — now shows 3 buttons, base pre-selected */
+.char-row{padding:9px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.char-row:last-child{border-bottom:none}
+.char-txt{flex:1;font-size:13px;color:var(--text);line-height:1.4}
+.char-opts{display:flex;gap:4px}
+.chbtn{padding:5px 9px;border:1.5px solid var(--border-strong);border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;background:var(--surface);color:var(--text-sec);transition:all .12s;font-family:'DM Sans',sans-serif}
+.chbtn.sel-base{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chbtn.sel-plus{background:#dcfce7;color:#166534;border-color:#86efac}
+.chbtn.sel-minus{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+
+/* HANDOFF */
+.handoff{background:linear-gradient(135deg,var(--purple),#4338ca);border-radius:var(--radius);padding:1.25rem 1.5rem;color:#fff;margin-bottom:1.5rem;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-lg)}
+.handoff-icon{font-size:2.2rem;flex-shrink:0}
+.handoff-title{font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:3px}
+.handoff-sub{font-size:12px;color:rgba(255,255,255,.7);line-height:1.5}
+
+/* STAFF SUMMARY */
+.staff-sum{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;margin-bottom:1.5rem;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ss-chip{background:var(--surface2);border-radius:var(--radius-sm);padding:10px 14px;text-align:center;min-width:90px}
+.ss-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-sec);font-weight:700;margin-bottom:3px}
+.ss-val{font-size:19px;font-weight:700;color:var(--navy)}
+.ss-max{font-size:10px;color:var(--text-light)}
+.ss-sep{width:1px;height:36px;background:var(--border);flex-shrink:0}
+
+/* BONUS */
+.bonus-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;margin-bottom:1.5rem;box-shadow:var(--shadow)}
+.bonus-title{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-sec);margin-bottom:10px}
+.bopt{display:flex;align-items:center;gap:12px;padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .14s;background:var(--surface);margin-bottom:7px;user-select:none}
+.bopt:last-child{margin-bottom:0}
+.bopt:hover{border-color:var(--border-strong);background:var(--surface2)}
+.bopt.sel-p{border-color:#86efac;background:#f0fdf4}
+.bopt.sel-m{border-color:#fca5a5;background:#fff5f5}
+.bopt-ico{font-size:19px;width:28px;text-align:center}
+.bopt-info{flex:1}
+.bopt-lbl{font-size:13px;font-weight:500;color:var(--text)}
+.bopt-sub{font-size:11px;color:var(--text-sec);margin-top:1px}
+.bopt-pts{font-size:13px;font-weight:700}
+.pos{color:var(--green)}.neg{color:var(--red)}
+
+/* RESULTS */
+.res-card{border-radius:var(--radius);padding:1.75rem;color:#fff;box-shadow:var(--shadow-lg);margin-bottom:1.5rem;position:relative;overflow:hidden}
+.res-card.staff-col{background:var(--navy)}
+.res-card.sup-col{background:linear-gradient(135deg,#1e1b4b,var(--navy))}
+.res-card::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;border-radius:50%;background:rgba(232,84,122,.1);pointer-events:none}
+.res-top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;position:relative;z-index:1;margin-bottom:1.25rem}
+.res-name{font-family:'DM Serif Display',serif;font-size:1.5rem;color:#fff;line-height:1.2}
+.res-meta{font-size:12px;color:rgba(255,255,255,.45);margin-top:3px}
+.res-big{font-size:3rem;font-weight:300;line-height:1;color:#fff;margin-top:10px}
+.res-big span{font-size:1rem;color:rgba(255,255,255,.35)}
+.grade-big{font-family:'DM Serif Display',serif;font-size:4.5rem;line-height:1}
+.ga{color:#86efac}.gb{color:#93c5fd}.gc{color:#fcd34d}.gd{color:#fca5a5}
+.grade-range{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px;text-align:right}
+.prog{height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;position:relative;z-index:1;margin-bottom:1.25rem}
+.prog-fill{height:100%;border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.pf-s{background:linear-gradient(90deg,#4f6ef7,#818cf8)}
+.pf-u{background:linear-gradient(90deg,var(--pink),#f0a500)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;position:relative;z-index:1}
+@media(max-width:520px){.chips{grid-template-columns:repeat(2,1fr)}}
+.chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-radius:9px;padding:9px 11px;text-align:center}
+.chip.dim{opacity:.35}
+.chip-name{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:3px}
+.chip-val{font-size:20px;font-weight:700;color:#fff;line-height:1}
+.chip-max{font-size:10px;color:rgba(255,255,255,.3);margin-top:1px}
+
+/* SUBMIT BTN */
+.submit-btn{width:100%;padding:14px;background:var(--purple);color:#fff;border:none;border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;margin-top:1rem;display:flex;align-items:center;justify-content:center;gap:10px}
+.submit-btn:hover{background:#5b21b6;transform:translateY(-1px);box-shadow:var(--shadow-lg)}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.next-btn{width:100%;padding:13px;background:var(--navy);color:#fff;border:none;border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;margin-top:1rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:center;gap:8px}
+.next-btn:hover{background:var(--navy-mid)}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--navy);color:#fff;padding:12px 24px;border-radius:30px;font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);z-index:999;transition:transform .3s cubic-bezier(.4,0,.2,1);white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+
+/* ── HISTORY TAB ── */
+.hist-search{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:1.5rem;box-shadow:var(--shadow)}
+.hist-search-row{display:flex;gap:10px;align-items:flex-end}
+.hist-search .field{flex:1}
+.hist-search-btn{padding:10px 18px;background:var(--teal);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;height:41px}
+.hist-search-btn:hover{opacity:.88}
+
+.hist-empty{text-align:center;padding:3rem 1rem;color:var(--text-sec);font-size:14px}
+.hist-empty-icon{font-size:3rem;margin-bottom:12px}
+
+/* HISTORY TABLE */
+.hist-table-wrap{overflow-x:auto;margin-bottom:2rem}
+.hist-table{width:100%;border-collapse:collapse;font-size:13px}
+.hist-table th{padding:10px 14px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--navy);white-space:nowrap}
+.hist-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text)}
+.hist-table tr:last-child td{border-bottom:none}
+.hist-table tr:hover td{background:var(--surface2)}
+.grade-pill{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700}
+.gp-a{background:#dcfce7;color:#166534}
+.gp-b{background:#dbeafe;color:#1e40af}
+.gp-c{background:#fef3c7;color:#92400e}
+.gp-d{background:#fee2e2;color:#991b1b}
+
+/* YEARLY SUMMARY */
+.yearly-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:1.5rem;box-shadow:var(--shadow)}
+.yearly-title{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-sec);margin-bottom:12px}
+.yearly-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:500px){.yearly-grid{grid-template-columns:1fr 1fr}}
+.yc{background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px;text-align:center}
+.yc-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-sec);font-weight:700;margin-bottom:4px}
+.yc-val{font-size:22px;font-weight:700;color:var(--navy)}
+.yc-sub{font-size:10px;color:var(--text-light);margin-top:1px}
+
+.month-bars{margin-top:12px}
+.mbar-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mbar-lbl{font-size:11px;color:var(--text-sec);width:72px;flex-shrink:0;text-align:right}
+.mbar-track{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.mbar-fill{height:100%;border-radius:4px;background:var(--teal);transition:width .4s ease}
+.mbar-score{font-size:11px;font-weight:600;color:var(--navy);width:36px;flex-shrink:0}
+
+.cnttext-wrap{padding:12px 18px;border-bottom:1px solid var(--border)}
+.cnttext-wrap:last-child{border-bottom:none}
+.cnttext-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cnttext-q{flex:1;font-size:13.5px;font-weight:500;color:var(--text);line-height:1.4}
+.cnttext-sub{font-size:11px;color:var(--text-sec);margin-top:2px}
+.cnttext-lbl{font-size:11px;font-weight:600;color:var(--text-sec);margin-bottom:5px}
+.cnttext-field{width:100%;padding:8px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);background:var(--surface)}
+.cnttext-field:focus{outline:none;border-color:var(--pink)}
+.submitted-banner{background:linear-gradient(135deg,#166534,#15803d);border-radius:var(--radius);padding:1.25rem 1.5rem;color:#fff;margin-bottom:1.5rem;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-lg)}
+.sb-icon{font-size:2rem;flex-shrink:0}
+.sb-title{font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:3px}
+.sb-sub{font-size:12px;color:rgba(255,255,255,.75);line-height:1.5}
+.sb-edit{padding:7px 14px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:20px;color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;flex-shrink:0}
+.pending-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:1.5rem;box-shadow:var(--shadow)}
+.pending-hd{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-sec);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.pending-refresh{font-size:11px;color:var(--purple);cursor:pointer;font-weight:600}
+.pending-search-row{display:flex;gap:8px;margin-bottom:12px}
+.pending-search-row input{flex:1;padding:9px 13px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);background:var(--surface)}
+.pending-search-row input:focus{outline:none;border-color:var(--purple)}
+.pending-search-btn{padding:9px 16px;background:var(--purple);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+.pending-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);margin-bottom:7px;cursor:pointer;transition:all .14s;background:var(--surface)}
+.pending-item:last-child{margin-bottom:0}
+.pending-item:hover,.pending-item.sel{border-color:var(--purple);background:#f5f3ff}
+.pi-av{width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0}
+.pi-info{flex:1}
+.pi-name{font-size:13px;font-weight:600;color:var(--text)}
+.pi-meta{font-size:11px;color:var(--text-sec);margin-top:2px}
+.pi-pts{font-size:13px;font-weight:700;color:var(--navy);text-align:right}
+.pi-ptslbl{font-size:10px;color:var(--text-light);text-align:right}
+.pi-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:#fef3c7;color:#92400e;flex-shrink:0}
+.pending-empty{text-align:center;padding:2rem;color:var(--text-sec);font-size:13px}
+.staff-sum{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;margin-bottom:1.5rem;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ss-chip{background:var(--surface2);border-radius:var(--radius-sm);padding:10px 14px;text-align:center;min-width:88px}
+.ss-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-sec);font-weight:700;margin-bottom:3px}
+.ss-val{font-size:19px;font-weight:700;color:var(--navy)}
+.ss-max{font-size:10px;color:var(--text-light)}
+.ss-sep{width:1px;height:36px;background:var(--border);flex-shrink:0}
+.pin-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:600;display:flex;align-items:center;justify-content:center;padding:1.5rem;opacity:0;pointer-events:none;transition:opacity .2s}
+.pin-overlay.open{opacity:1;pointer-events:all}
+.pin-box{background:var(--surface);border-radius:var(--radius);padding:2rem;width:100%;max-width:340px;box-shadow:var(--shadow-lg);text-align:center;transform:translateY(14px);transition:transform .2s}
+.pin-overlay.open .pin-box{transform:translateY(0)}
+.pin-lock{font-size:2.5rem;margin-bottom:.5rem}
+.pin-title{font-family:'DM Serif Display',serif;font-size:1.2rem;color:var(--navy);margin-bottom:5px}
+.pin-sub{font-size:12px;color:var(--text-sec);margin-bottom:1rem;line-height:1.5}
+.pin-dots{display:flex;justify-content:center;gap:10px;margin-bottom:.75rem}
+.pin-dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--border-strong);background:transparent;transition:all .12s}
+.pin-dot.filled{background:var(--purple);border-color:var(--purple)}
+.pin-dot.err{background:var(--red);border-color:var(--red)}
+.pin-err-msg{font-size:12px;color:var(--red);min-height:18px;margin-bottom:.5rem}
+.pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:210px;margin:0 auto .75rem}
+.pkey{height:48px;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);font-size:17px;font-weight:600;cursor:pointer;background:var(--surface);color:var(--text);transition:all .12s;font-family:'DM Sans',sans-serif}
+.pkey:hover{border-color:var(--purple);background:#f5f3ff;color:var(--purple)}
+.pkey:active{transform:scale(.94)}
+.pkey.del{font-size:13px;color:var(--text-sec)}
+.pkey.empty{border:none;background:transparent;cursor:default;pointer-events:none}
+.pin-cancel-lnk{font-size:12px;color:var(--text-light);cursor:pointer;text-decoration:underline}
+.pin-noset{background:#fef3c7;border:1px solid #fcd34d;border-radius:var(--radius-sm);padding:10px 13px;font-size:12px;color:#92400e;margin-bottom:1rem;text-align:left;line-height:1.5}
+.sps-title{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:5px;margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border)}
+.sps-sub{font-size:12px;color:var(--text-sec);margin-bottom:8px;line-height:1.5}
+.sps-status{font-size:12px;margin-bottom:8px;min-height:18px}
+.sps-row{display:flex;gap:8px;align-items:center}
+.sps-row input{flex:1;padding:9px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;letter-spacing:.15em;color:var(--text);background:var(--surface)}
+.sps-row input:focus{outline:none;border-color:var(--purple)}
+.sps-set{padding:9px 14px;background:var(--purple);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.sps-clear{padding:9px 14px;background:var(--surface);color:var(--red);border:1px solid #fca5a5;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;white-space:nowrap}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:1.5rem;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:var(--radius);padding:2rem;width:100%;max-width:520px;box-shadow:var(--shadow-lg);transform:translateY(16px);transition:transform .2s}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-title{font-family:'DM Serif Display',serif;font-size:1.25rem;color:var(--navy);margin-bottom:6px}
+.modal-sub{font-size:13px;color:var(--text-sec);margin-bottom:1.25rem;line-height:1.5}
+.modal-input{width:100%;padding:10px 14px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);background:var(--surface);margin-bottom:10px}
+.modal-input:focus{outline:none;border-color:var(--purple)}
+.modal-status{font-size:12px;padding:8px 12px;border-radius:var(--radius-sm);margin-bottom:1rem;display:none}
+.modal-status.connected{background:#dcfce7;color:#166534;display:block}
+.modal-status.disconnected{background:#fee2e2;color:#991b1b;display:block}
+/* RESET */
+.reset-row{display:flex;justify-content:flex-end;margin-bottom:.75rem}
+.reset-btn{padding:7px 16px;border:1px solid var(--border-strong);border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;background:var(--surface);color:var(--text-sec);font-family:'DM Sans',sans-serif}
+.reset-btn:hover{border-color:var(--red);color:var(--red)}
+
+.footer{text-align:center;font-size:11px;color:var(--text-light);padding-top:1.5rem;border-top:1px solid var(--border)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.cat-card{animation:fadeUp .28s ease both}
+.cat-card:nth-child(1){animation-delay:.04s}.cat-card:nth-child(2){animation-delay:.08s}
+@keyframes slideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+.panel.active{animation:slideIn .25s ease both}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<div class="pin-overlay" id="pin-overlay">
+  <div class="pin-box">
+    <div class="pin-lock">&#128274;</div>
+    <div class="pin-title">Superior Access</div>
+    <div class="pin-sub">Enter the superior PIN to access this section</div>
+    <div class="pin-noset" id="pin-noset" style="display:none">No PIN set. Go to Settings to set one first.</div>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="pin-err-msg" id="pin-errmsg"></div>
+    <div class="pin-keypad" id="pin-keypad">
+      <button class="pkey" onclick="pinKey('1')">1</button>
+      <button class="pkey" onclick="pinKey('2')">2</button>
+      <button class="pkey" onclick="pinKey('3')">3</button>
+      <button class="pkey" onclick="pinKey('4')">4</button>
+      <button class="pkey" onclick="pinKey('5')">5</button>
+      <button class="pkey" onclick="pinKey('6')">6</button>
+      <button class="pkey" onclick="pinKey('7')">7</button>
+      <button class="pkey" onclick="pinKey('8')">8</button>
+      <button class="pkey" onclick="pinKey('9')">9</button>
+      <div class="pkey empty"></div>
+      <button class="pkey" onclick="pinKey('0')">0</button>
+      <button class="pkey del" onclick="pinDel()">&#9003;</button>
+    </div>
+    <div class="pin-cancel-lnk" onclick="closePinModal()">Cancel</div>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="logo">
+    <span class="logo-text">Metrics<span>Global</span></span>
+    <span class="logo-tag">MG+</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px"><span style="font-size:12px;color:rgba(255,255,255,.4)">PMS 1.0</span><button class="settings-btn" id="settings-btn" onclick="openSettings()">&#9881; Settings</button></div>
+</div>
+
+<div class="phase-bar">
+  <div class="ptab act-staff" id="tab-staff" onclick="gotoPhase('staff')"><span class="pbadge pb-staff">Staff</span>Self Assessment</div>
+  <div class="pdiv"></div>
+  <div class="ptab" id="tab-sup" onclick="gotoPhase('sup')"><span class="pbadge pb-sup">Superior</span>Superior Review</div>
+  <div class="pdiv"></div>
+  <div class="ptab" id="tab-hist" onclick="gotoPhase('hist')"><span class="pbadge pb-hist">History</span>My Score History</div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settings-overlay" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <div class="modal-title">Google Sheets Connection</div>
+    <div class="modal-sub">Paste your Google Apps Script Web App URL to enable saving and history.</div>
+    <div class="modal-status" id="modal-status"></div>
+    <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:11px 13px;margin-bottom:1rem;font-size:12px;color:var(--text-sec);line-height:1.9">
+      <strong>Setup:</strong> Create a Google Sheet &rarr; Extensions &rarr; Apps Script &rarr; paste mg_pms_script_v2.gs &rarr; Deploy as Web App &rarr; copy URL below
+    </div>
+    <label style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-sec);margin-bottom:6px;display:block">Web App URL</label>
+    <input class="modal-input" type="text" id="modal-url" placeholder="https://script.google.com/macros/s/YOUR_ID/exec" onkeydown="if(event.key==='Enter')saveFromModal()" />
+    <div class="sps-title">&#128274; Superior PIN</div>
+    <div class="sps-sub">Set a 4-digit PIN that superiors must enter to access the review section.</div>
+    <div class="sps-status" id="sps-status"></div>
+    <div class="sps-row">
+      <input type="password" id="sps-input" maxlength="4" placeholder="4-digit PIN" oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+      <button class="sps-set" onclick="savePin()">Set PIN</button>
+      <button class="sps-clear" onclick="clearPin()">Clear PIN</button>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border)">
+      <button onclick="clearSheetUrl()" style="padding:9px 14px;background:var(--surface);color:var(--red);border:1px solid #fca5a5;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;margin-right:auto">Disconnect Sheets</button>
+      <button onclick="closeSettings()" style="padding:9px 14px;background:var(--surface);color:var(--text-sec);border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer">Cancel</button>
+      <button onclick="saveFromModal()" style="padding:9px 18px;background:var(--purple);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">Save &amp; Connect</button>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+
+<!-- CONFIG BANNER -->
+<div class="config-banner" id="config-banner">
+  <div class="cb-icon">⚙️</div>
+  <div style="flex:1">
+    <div class="cb-title">Google Sheets not connected yet</div>
+    <div class="cb-sub">Paste your Google Apps Script Web App URL below to enable data saving and history. See the setup guide included with your download.</div>
+    <input class="cb-url" type="text" id="sheets-url" placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec" />
+    <button class="cb-btn" onclick="saveSheetUrl()">Save & Connect</button>
+  </div>
+</div>
+
+<!-- ══════ STAFF PANEL ══════ -->
+<div class="panel active" id="panel-staff">
+  <div class="step-hd"><div class="step-num sn-staff">1</div><div><div class="step-title">Your Information</div><div class="step-sub">Enter your name, division and the assessment period</div></div></div>
+  <div class="id-card">
+    <div class="field"><label>Full Name</label><input type="text" id="emp-name" placeholder="e.g. Ahmad Faris" oninput="updateAll()"/></div>
+    <div class="field"><label>Division</label>
+      <select id="div-select" onchange="setDiv()">
+        <option value="project">Project Division</option>
+        <option value="design">Design Division</option>
+        <option value="admin">Admin & Supporting</option>
+      </select>
+    </div>
+    <div class="field"><label>Period</label><input type="text" id="eval-period" placeholder="e.g. May 2025" oninput="updateAll()"/></div>
+  </div>
+
+  <div class="step-hd"><div class="step-num sn-staff">2</div><div><div class="step-title">Commitment & Contribution</div><div class="step-sub">Answer each question — your partial score updates live</div></div></div>
+  <div id="staff-cats"></div>
+
+  <div class="res-card staff-col" id="staff-res">
+    <div class="res-top">
+      <div><div class="res-name" id="s-res-name">—</div><div class="res-meta" id="s-res-meta">—</div>
+        <div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,.4)">Self-assessment score (85 pts)</div>
+        <div class="res-big"><span id="s-res-pts">0</span><span> / 85 pts</span></div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:11px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Awaiting</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.45)">Competency &<br>Character rated<br>by superior</div>
+      </div>
+    </div>
+    <div class="prog"><div class="prog-fill pf-s" id="s-prog" style="width:0%"></div></div>
+    <div class="chips" id="s-chips"></div>
+  </div>
+
+  <div id="submitted-banner" style="display:none">
+    <div class="submitted-banner">
+      <div class="sb-icon">&#9989;</div>
+      <div style="flex:1"><div class="sb-title">Self-Assessment Submitted!</div>
+      <div class="sb-sub">Saved. Your superior will complete Competency, Character and Bonus.</div></div>
+      <button class="sb-edit" onclick="editStaffSubmission()">&#9998; Edit</button>
+    </div>
+  </div>
+  <button class="next-btn" id="staff-submit-btn" onclick="staffSubmit()" style="background:var(--green)">&#10003; Submit Self-Assessment</button>
+  <div class="footer">Metrics Global · Performance Management System 1.0 · April 2025</div>
+</div>
+
+<!-- ══════ SUPERIOR PANEL ══════ -->
+<div class="panel" id="panel-sup">
+  <div class="handoff"><div class="handoff-icon">👤</div><div><div class="handoff-title">Superior Review</div><div class="handoff-sub">Staff self-assessment is complete. Rate Competency and Character below, apply any bonus, then submit to save the final score.</div></div></div>
+
+  <div class="step-hd"><div class="step-num sn-sup">1</div><div><div class="step-title">Find Staff Submission</div><div class="step-sub">Select from pending list or search by name</div></div></div>
+  <div class="pending-card">
+    <div class="pending-hd">Pending Submissions <span class="pending-refresh" onclick="loadPending()">&#8635; Refresh</span></div>
+    <div class="pending-search-row">
+      <input type="text" id="sup-search" placeholder="Search by name..." onkeydown="if(event.key==='Enter')searchPending()" />
+      <button class="pending-search-btn" onclick="searchPending()">Search</button>
+    </div>
+    <div id="pending-list"><div class="pending-empty">Loading...</div></div>
+  </div>
+  <div id="sup-review-section" style="display:none">
+  <div class="step-hd"><div class="step-num sn-sup">2</div><div><div class="step-title">Staff Being Reviewed</div><div class="step-sub">Carried over from self-assessment</div></div></div>
+  <div class="id-card">
+    <div class="field"><label>Full Name</label><input type="text" id="sup-name" readonly/></div>
+    <div class="field"><label>Division</label><input type="text" id="sup-div" readonly/></div>
+    <div class="field"><label>Period</label><input type="text" id="sup-period" readonly/></div>
+  </div>
+
+  <div class="step-hd"><div class="step-num sn-sup">2</div><div><div class="step-title">Staff Self-Assessment Summary</div><div class="step-sub">Reference only — submitted by staff</div></div></div>
+  <div class="staff-sum" id="sup-staff-sum"></div>
+
+  <div class="step-hd"><div class="step-num sn-sup">3</div><div><div class="step-title">Competency & Character</div><div class="step-sub">Rate the staff member on each criterion below</div></div></div>
+  <div id="sup-cats"></div>
+
+  <div class="step-hd" style="margin-top:1.5rem"><div class="step-num sn-sup">4</div><div><div class="step-title">Bonus / Deduction</div><div class="step-sub">Apply any bonus or penalty applicable this period</div></div></div>
+  <div class="bonus-card">
+    <div class="bonus-title">Bonus Points</div>
+    <div class="bopt" id="bopt-c" onclick="toggleBonus('c')">
+      <div class="bopt-ico">👏</div><div class="bopt-info"><div class="bopt-lbl">Client compliment received this period</div><div class="bopt-sub">Client formally praised this staff member</div></div>
+      <div class="bopt-pts pos">+5 pts</div>
+    </div>
+    <div class="bopt" id="bopt-m" onclick="toggleBonus('m')">
+      <div class="bopt-ico">⚠️</div><div class="bopt-info"><div class="bopt-lbl">Client complaint or repeated mistake</div><div class="bopt-sub">Formal complaint or same error occurred again</div></div>
+      <div class="bopt-pts neg">−5 pts</div>
+    </div>
+  </div>
+
+  <div class="step-hd"><div class="step-num sn-sup">5</div><div><div class="step-title">Final Score</div><div class="step-sub">Complete weighted score — updates live as you rate above</div></div></div>
+  <div class="reset-row"><button class="reset-btn" onclick="resetAll()">↺ Reset Everything</button></div>
+
+  <div class="res-card sup-col">
+    <div class="res-top">
+      <div><div class="res-name" id="u-res-name">—</div><div class="res-meta" id="u-res-meta">—</div>
+        <div class="res-big" style="margin-top:10px"><span id="u-res-total">0</span><span> / 100</span></div>
+      </div>
+      <div style="text-align:right"><div class="grade-big" id="u-grade">—</div><div class="grade-range" id="u-grade-range">Complete above</div></div>
+    </div>
+    <div class="prog"><div class="prog-fill pf-u" id="u-prog" style="width:0%"></div></div>
+    <div class="chips" id="u-chips"></div>
+  </div>
+
+  <button class="submit-btn" id="submit-btn" onclick="superiorSubmit()">
+    💾 &nbsp;Submit & Save to Google Sheets
+  </button>
+  </div><!-- /sup-review-section -->
+  <div class="footer" style="margin-top:1.5rem">Metrics Global · Performance Management System 1.0 · April 2025</div>
+</div>
+
+<!-- ══════ HISTORY PANEL ══════ -->
+<div class="panel" id="panel-hist">
+  <div class="step-hd"><div class="step-num sn-hist">1</div><div><div class="step-title">Look Up Your Score History</div><div class="step-sub">Enter your name to see all monthly assessments and yearly summary</div></div></div>
+
+  <div class="hist-search">
+    <div class="hist-search-row">
+      <div class="field"><label>Your Name</label><input type="text" id="hist-name" placeholder="e.g. Ahmad Faris" onkeydown="if(event.key==='Enter')fetchHistory()"/></div>
+      <button class="hist-search-btn" onclick="fetchHistory()">🔍 &nbsp;Search</button>
+    </div>
+  </div>
+
+  <div id="hist-results">
+    <div class="hist-empty"><div class="hist-empty-icon">📊</div><div>Enter your name above to load your score history</div></div>
+  </div>
+
+  <div class="footer">Metrics Global · Performance Management System 1.0 · April 2025</div>
+</div>
+
+</div><!-- /shell -->
+
+<script>
+// ── SHEETS URL ────────────────────────────────────────────────
+let SHEETS_URL = localStorage.getItem('mg_pms_sheets_url') || '';
+function saveSheetUrl() {
+  const v = document.getElementById('sheets-url').value.trim();
+  if(!v){ showToast('Please enter a valid URL','error'); return; }
+  SHEETS_URL = v;
+  localStorage.setItem('mg_pms_sheets_url', v);
+  document.getElementById('config-banner').classList.add('hidden');
+  showToast('Connected to Google Sheets ✓','success');
+}
+if(SHEETS_URL) {
+  document.getElementById('config-banner').classList.add('hidden');
+  document.getElementById('sheets-url').value = SHEETS_URL;
+}
+
+// ── DATA ──────────────────────────────────────────────────────
+const DIV = {
+  project:{
+    commitment:{label:'Commitment',weight:'50%',icon:'🎯',color:'#141c32',cap:50,note:'Cap: 50 pts · Late >30 min = absent',sections:[
+      {label:'Performance',pts:'30 pts',items:[
+        {id:'att',type:'choice',q:'How many times were you on Emergency Leave or Medical Leave this month?',opts:[{l:'None — full attendance',p:10},{l:'Once',p:5},{l:'More than once',p:0}]},
+        {id:'mtg',type:'choice',q:'How often were you absent or late to operational & project meetings?',opts:[{l:'Never missed or late',p:10},{l:'Missed or late once',p:5},{l:'Missed or late 3+ times',p:0}]},
+        {id:'dpu',type:'choice',q:'How consistently did you submit your daily project update?',opts:[{l:'Every day — consistent',p:10},{l:'Missed for more than 3 consecutive days',p:5},{l:'Missed for more than 5 consecutive days',p:0}]},
+      ]},
+      {label:'Initiatives',pts:'20 pts',items:[
+        {id:'rpt',type:'count',rate:5,q:'How many progress reports or meeting minutes did you prepare?',sub:'Each report / minutes = 5 pts'},
+        {id:'cost',type:'choice',q:'Did you achieve any cost savings on your projects this period?',opts:[{l:'Yes — saved more than 10%',p:10},{l:'Yes — saved up to 10%',p:5},{l:'No cost saving',p:0}]},
+        {id:'sup2',type:'count',rate:5,q:'How many new suppliers did you set up and engage?',sub:'Each new supplier = 5 pts'},
+      ]},
+    ]},
+    contribution:{label:'Contribution',weight:'35%',icon:'🤝',color:'#9b2348',cap:35,note:'Cap: 35 pts · Excess → yearly awards',sections:[
+      {label:'P/Development',pts:'20 pts',items:[
+        {id:'hwm',type:'count',rate:5,q:'How many weekly meetings did you host?',sub:'Each meeting hosted = 5 pts'},
+        {id:'oce',type:'choice',q:'What was your involvement in organising company events?',opts:[{l:'Chair / Lead organiser',p:10},{l:'Assisted the committee',p:5},{l:'No involvement',p:0}]},
+        {id:'trn',type:'count',rate:5,q:'How many training sessions did you provide to the team?',sub:'Each training = 5 pts'},
+      ]},
+      {label:'Initiatives',pts:'15 pts',items:[
+        {id:'prs',type:'counttext',rate:5,q:'How many formal presentations did you conduct to a client this month?',sub:'Each presentation = 5 pts',ctph:'Name the client(s) e.g. KLCC, Sunway, TNB'},
+        {id:'sop',type:'count',rate:5,q:'How many SOP improvements did you submit?',sub:'Each SOP = 5 pts'},
+        {id:'uc',type:'count',rate:2,q:'How many use-cases did you develop?',sub:'Each use-case = 2 pts'},
+        {id:'brd',type:'brand',q:'How did you help build the company\'s brand awareness?'},
+      ]},
+    ]},
+    competency:{label:'Competency',weight:'5%',icon:'🧠',color:'#4f46e5',cap:25,note:'Rated by superior · Max 25 pts',sections:[
+      {label:'MST Assessment — Rated by Superior',pts:'25 pts',items:[
+        {id:'own', type:'rating5',q:'Ownership (Mindset)',desc:'1 = Avoids responsibility · 3 = Partial ownership · 5 = Full ownership of outcomes'},
+        {id:'addv',type:'rating5',q:'Add Values (Mindset)',desc:'1 = Adds no value · 3 = Some guidance · 5 = Inspires and elevates the team'},
+        {id:'comm',type:'rating5',q:'Effective Communication (Skillset)',desc:'1 = Creates confusion · 3 = Clear and informative · 5 = Inspires trust'},
+        {id:'exec',type:'rating5',q:'Execution & Strive to Achieve (Skillset)',desc:'1 = Struggles to deliver · 3 = Completes with minimal errors · 5 = Exceeds expectations'},
+        {id:'pdev',type:'rating5',q:'Professional Development (Toolset)',desc:'1 = No motivation · 3 = Improves with guidance · 5 = Proactively seeks growth'},
+      ]},
+    ]},
+    character:{label:'Character',weight:'10%',icon:'💎',color:'#0f6e56',base:9,note:'Default: 1 pt each (9 total) · Living out = +1 · Going against = −1',sections:[
+      {label:'Core Values — Rate each value (default = 1 pt each)',pts:'20 pts max',items:[
+        {id:'cv1',q:'Met every client\'s need on time, on quality and on budget'},
+        {id:'cv2',q:'Excelled with passion in everything they did'},
+        {id:'cv3',q:'Thought creatively and pushed boundaries'},
+        {id:'cv4',q:'Was responsible and took full ownership'},
+        {id:'cv5',q:'Inspired others through personal and professional growth'},
+        {id:'cv6',q:'Maintained close communication with team members'},
+        {id:'cv7',q:'Supported colleagues and avoided fault-finding'},
+        {id:'cv8',q:'Practised gratitude in how they worked'},
+        {id:'cv9',q:'Acted with integrity in all situations'},
+      ]},
+    ]},
+  },
+  design:{
+    commitment:{label:'Commitment',weight:'50%',icon:'🎯',color:'#141c32',cap:50,note:'Cap: 50 pts · Late >30 min = absent',sections:[
+      {label:'Performance',pts:'30 pts',items:[
+        {id:'att',type:'choice',q:'How many times were you on Emergency Leave or Medical Leave this month?',opts:[{l:'None — full attendance',p:10},{l:'Once',p:5},{l:'More than once',p:0}]},
+        {id:'mtg',type:'choice',q:'How often were you absent or late to design & project meetings or site visits?',opts:[{l:'Never',p:10},{l:'Once',p:5},{l:'3+ times',p:0}]},
+        {id:'dpu',type:'choice',q:'How consistently did you submit your daily work progress update?',opts:[{l:'Every day, consistently',p:10},{l:'Missed for more than 3 consecutive days',p:5},{l:'Missed for more than 5 days',p:0}]},
+      ]},
+      {label:'Initiatives',pts:'20 pts',items:[
+        {id:'rpt',type:'count',rate:5,q:'How many progress reports or meeting minutes did you prepare?',sub:'Each = 5 pts'},
+        {id:'ts',type:'choice',q:'How much time did you save on design delivery vs planned timeline?',opts:[{l:'Saved more than 3 days',p:10},{l:'Saved up to 1 day',p:5},{l:'No time saved',p:0}]},
+        {id:'wk',type:'count',rate:5,q:'How many supplier workshops or training sessions did you attend?',sub:'Each session = 5 pts'},
+      ]},
+    ]},
+    contribution:{label:'Contribution',weight:'35%',icon:'🤝',color:'#9b2348',cap:35,note:'Cap: 35 pts · Excess → yearly awards',sections:[
+      {label:'P/Development',pts:'20 pts',items:[
+        {id:'hwm',type:'count',rate:5,q:'How many weekly meetings did you host?',sub:'Each = 5 pts'},
+        {id:'oce',type:'choice',q:'What was your involvement in organising company events?',opts:[{l:'Chair / Lead',p:10},{l:'Assisted',p:5},{l:'No involvement',p:0}]},
+        {id:'trn',type:'count',rate:5,q:'How many training or knowledge-sharing sessions did you deliver?',sub:'Each = 5 pts'},
+      ]},
+      {label:'Initiatives',pts:'15 pts',items:[
+        {id:'prs',type:'counttext',rate:5,q:'How many formal presentations did you conduct to a client this month?',sub:'Each presentation = 5 pts',ctph:'Name the client(s) e.g. KLCC, Sunway, TNB'},
+        {id:'sop',type:'count',rate:5,q:'How many SOP improvements did you submit?',sub:'Each = 5 pts'},
+        {id:'uc',type:'count',rate:2,q:'How many use-cases did you develop?',sub:'Each = 2 pts'},
+        {id:'brd',type:'brand',q:'How did you help build the company\'s brand awareness?'},
+      ]},
+    ]},
+    competency:{label:'Competency',weight:'5%',icon:'🧠',color:'#4f46e5',cap:25,note:'Rated by superior · Max 25 pts',sections:[
+      {label:'MST — Rated by Superior',pts:'25 pts',items:[
+        {id:'own', type:'rating5',q:'Ownership',desc:'1 = Low · 3 = Mid · 5 = High'},
+        {id:'addv',type:'rating5',q:'Add Values',desc:'1 = Low · 3 = Mid · 5 = High'},
+        {id:'comm',type:'rating5',q:'Effective Communication',desc:'1 = Low · 3 = Mid · 5 = High'},
+        {id:'exec',type:'rating5',q:'Execution & Strive to Achieve',desc:'1 = Low · 3 = Mid · 5 = High'},
+        {id:'pdev',type:'rating5',q:'Professional Development',desc:'1 = Low · 3 = Mid · 5 = High'},
+      ]},
+    ]},
+    character:{label:'Character',weight:'10%',icon:'💎',color:'#0f6e56',base:9,note:'Default: 1 pt each · Living out = +1 · Going against = −1',sections:[
+      {label:'Core Values',pts:'20 pts max',items:[
+        {id:'cv1',q:'Met every client\'s need on time, on quality and on budget'},
+        {id:'cv2',q:'Excelled with passion in everything they did'},
+        {id:'cv3',q:'Thought creatively and pushed boundaries'},
+        {id:'cv4',q:'Was responsible and took ownership'},
+        {id:'cv5',q:'Inspired others through growth'},
+        {id:'cv6',q:'Maintained close communication with the team'},
+        {id:'cv7',q:'Supported colleagues, no fault-finding'},
+        {id:'cv8',q:'Practised gratitude'},
+        {id:'cv9',q:'Acted with integrity'},
+      ]},
+    ]},
+  },
+  admin:{
+    commitment:{label:'Commitment',weight:'50%',icon:'🎯',color:'#141c32',cap:50,note:'Cap: 50 pts · Late >30 min = absent',sections:[
+      {label:'Performance',pts:'30 pts',items:[
+        {id:'att', type:'choice',q:'How many times were you on Emergency Leave or Medical Leave this month?',opts:[{l:'None — full attendance',p:10},{l:'Once',p:5},{l:'More than once',p:0}]},
+        {id:'mtg', type:'choice',q:'How often were you absent or late to operational meetings or site visits?',opts:[{l:'Never',p:10},{l:'Once',p:5},{l:'3+ times',p:0}]},
+        {id:'wrpt',type:'choice',q:'How consistently did you submit your weekly report?',opts:[{l:'Every week, consistently',p:10},{l:'Missed more than 2 weeks',p:5},{l:'Did not submit',p:0}]},
+      ]},
+      {label:'Initiatives',pts:'20 pts',items:[
+        {id:'inn',type:'count',rate:5,q:'How many innovative solutions or actions did you propose and get accepted?',sub:'Each = 5 pts'},
+        {id:'tnd',type:'count',rate:5,q:'How many tender submissions, payment collections or profile updates did you complete?',sub:'Each = 5 pts'},
+        {id:'tec',type:'count',rate:5,q:'How many technical support instances did you provide?',sub:'Each = 5 pts'},
+      ]},
+    ]},
+    contribution:{label:'Contribution',weight:'35%',icon:'🤝',color:'#9b2348',cap:35,note:'Cap: 35 pts · Excess → yearly awards',sections:[
+      {label:'P/Development',pts:'20 pts',items:[
+        {id:'hwm',type:'count',rate:5,q:'How many weekly meetings did you host?',sub:'Each = 5 pts'},
+        {id:'oce',type:'choice',q:'What was your involvement in organising company events?',opts:[{l:'Chair / Lead',p:10},{l:'Assisted',p:5},{l:'No involvement',p:0}]},
+        {id:'trn',type:'count',rate:5,q:'How many training or knowledge-sharing sessions did you deliver?',sub:'Each = 5 pts'},
+      ]},
+      {label:'Initiatives',pts:'15 pts',items:[
+        {id:'ci', type:'counttext',rate:5,q:'How many formal presentations did you conduct to a client this month?',sub:'Each presentation = 5 pts',ctph:'Name the client(s) e.g. KLCC, Sunway, TNB'},
+        {id:'sop',type:'count',rate:5,q:'How many SOP improvements did you submit?',sub:'Each = 5 pts'},
+        {id:'uc', type:'count',rate:2,q:'How many use-cases did you develop?',sub:'Each = 2 pts'},
+        {id:'brd',type:'brand',q:'How did you help build the company\'s brand awareness?'},
+      ]},
+    ]},
+    competency:{label:'Competency',weight:'5%',icon:'🧠',color:'#4f46e5',cap:25,note:'Rated by superior · Max 25 pts',sections:[
+      {label:'MST — Rated by Superior',pts:'25 pts',items:[
+        {id:'own', type:'rating5',q:'Ownership',desc:'1 = Low · 3 = Mid · 5 = High'},
+        {id:'addv',type:'rating5',q:'Add Values',desc:'1 = Low · 3 = Mid · 5 = High'},
+        {id:'comm',type:'rating5',q:'Effective Communication',desc:'1 = Low · 3 = Mid · 5 = High'},
+        {id:'exec',type:'rating5',q:'Execution & Strive to Achieve',desc:'1 = Low · 3 = Mid · 5 = High'},
+        {id:'pdev',type:'rating5',q:'Professional Development',desc:'1 = Low · 3 = Mid · 5 = High'},
+      ]},
+    ]},
+    character:{label:'Character',weight:'10%',icon:'💎',color:'#0f6e56',base:9,note:'Default: 1 pt each · Living out = +1 · Going against = −1',sections:[
+      {label:'Core Values',pts:'20 pts max',items:[
+        {id:'cv1',q:'Met every client\'s need on time, on quality and on budget'},
+        {id:'cv2',q:'Excelled with passion in everything they did'},
+        {id:'cv3',q:'Thought creatively and pushed boundaries'},
+        {id:'cv4',q:'Was responsible and took ownership'},
+        {id:'cv5',q:'Inspired others through growth'},
+        {id:'cv6',q:'Maintained close communication with the team'},
+        {id:'cv7',q:'Supported colleagues, no fault-finding'},
+        {id:'cv8',q:'Practised gratitude'},
+        {id:'cv9',q:'Acted with integrity'},
+      ]},
+    ]},
+  }
+};
+
+// ── STATE ─────────────────────────────────────────────────────
+let curDiv   = 'project';
+let sState   = {}, sCounts  = {};
+let uState   = {}, uCounts  = {};
+let bonus    = {c:false, m:false};
+let charDefaults = {}; // character items default to 'base'
+
+// ── PHASE ─────────────────────────────────────────────────────
+function gotoPhase(p) {if(p==='sup'){openPinModal(p);return;}activatePhase(p);}
+function _origGotoPhase(p) {
+  ['staff','sup','hist'].forEach(x => {
+    document.getElementById('panel-'+x).classList.toggle('active', x===p);
+    document.getElementById('tab-'+x).className = 'ptab' + (x===p ? ' act-'+x : '');
+  });
+  if(p==='sup') populateSupView();
+}
+
+function populateSupView() {
+  const n  = document.getElementById('emp-name').value.trim()||'—';
+  const dl = curDiv==='admin'?'Admin & Supporting Div':(curDiv.charAt(0).toUpperCase()+curDiv.slice(1))+' Division';
+  const pr = document.getElementById('eval-period').value.trim()||'—';
+  document.getElementById('sup-name').value   = n;
+  document.getElementById('sup-div').value    = dl;
+  document.getElementById('sup-period').value = pr;
+  const com = scoreStaff('commitment'), con = scoreStaff('contribution');
+  document.getElementById('sup-staff-sum').innerHTML = `
+    <div class="ss-chip"><div class="ss-lbl">Commitment</div><div class="ss-val">${com}</div><div class="ss-max">/ 50 pts</div></div>
+    <div class="ss-sep"></div>
+    <div class="ss-chip"><div class="ss-lbl">Contribution</div><div class="ss-val">${con}</div><div class="ss-max">/ 35 pts</div></div>
+    <div class="ss-sep"></div>
+    <div class="ss-chip"><div class="ss-lbl">Self-Assessment</div><div class="ss-val">${com+con}</div><div class="ss-max">/ 85 pts</div></div>`;
+  updateFinal();
+}
+
+// ── SET DIV ───────────────────────────────────────────────────
+function setDiv() {
+  curDiv = document.getElementById('div-select').value;
+  sState={}; sCounts={}; uState={}; uCounts={}; charDefaults={};
+  bonus={c:false,m:false};
+  document.getElementById('bopt-c').classList.remove('sel-p');
+  document.getElementById('bopt-m').classList.remove('sel-m');
+  renderStaff(); renderSup();
+}
+
+// ── RENDER ────────────────────────────────────────────────────
+function renderStaff() {
+  const w = document.getElementById('staff-cats'); w.innerHTML='';
+  ['commitment','contribution'].forEach(cat => buildCard(cat, DIV[curDiv][cat], w, 's'));
+  updateStaffRes();
+}
+function renderSup() {
+  const w = document.getElementById('sup-cats'); w.innerHTML='';
+  ['competency','character'].forEach(cat => buildCard(cat, DIV[curDiv][cat], w, 'u'));
+}
+
+function buildCard(cat, cfg, wrap, who) {
+  const card = document.createElement('div'); card.className='cat-card';
+  let body='';
+  cfg.sections.forEach(sec => {
+    body+=`<div class="sl">${sec.label}<span class="sl-pts">${sec.pts}</span></div>`;
+    sec.items.forEach(item => body += buildItem(cat, item, who));
+  });
+  card.innerHTML=`
+    <div class="cat-hd" style="background:${cfg.color}">
+      <div class="cat-hd-l"><div class="cat-icon">${cfg.icon}</div>
+        <div><div class="cat-name">${cfg.label}</div><div class="cat-wt">${cfg.weight} of total</div></div>
+      </div>
+      <div class="cat-pill" id="pill-${who}-${cat}">0 pts</div>
+    </div>
+    <div class="cat-body">${body}</div>
+    <div class="cat-note">${cfg.note}</div>`;
+  wrap.appendChild(card);
+}
+
+function buildItem(cat, item, who) {
+  const k = `${who}_${cat}_${item.id}`;
+  if(item.type==='choice'){
+    const opts = item.opts.map((o,i)=>`
+      <div class="opt" id="opt-${k}-${i}" onclick="pickOpt('${k}',${o.p},${i},${item.opts.length},'${who}','${cat}')">
+        <div class="odot"></div><div class="opt-txt">${o.l}</div><div class="opt-pts">${o.p} pts</div>
+      </div>`).join('');
+    return `<div class="q-row"><div class="q-text">${item.q}</div><div class="options">${opts}</div></div>`;
+  }
+  if(item.type==='count'){
+    return `<div class="cnt-row">
+      <div><div class="cnt-q">${item.q}</div>${item.sub?'<div class="cnt-sub">'+item.sub+'</div>':''}</div>
+      <div class="cnt-ctrl">
+        <button class="cnt-btn" onclick="stepCnt('${k}',-1,${item.rate},'${who}','${cat}')">−</button>
+        <div class="cnt-val" id="cnt-${k}">0</div>
+        <button class="cnt-btn" onclick="stepCnt('${k}',1,${item.rate},'${who}','${cat}')">+</button>
+        <div class="cnt-rate">×${item.rate} pts</div>
+      </div></div>`;
+  }
+  if(item.type==='counttext'){
+    var ct_sub=item.sub?'<div class="cnttext-sub">'+item.sub+'</div>':'';
+    var ct_ph=(item.ctph||'Enter client name(s)...').replace(/"/g,'&quot;');
+    var ct_m='stepCnt("'+k+'",-1,'+item.rate+',"'+who+'","'+cat+'")';
+    var ct_p='stepCnt("'+k+'",1,'+item.rate+',"'+who+'","'+cat+'")';
+    return '<div class="cnttext-wrap">'
+         +'<div class="cnttext-top">'
+         +'<div><div class="cnttext-q">'+item.q+'</div>'+ct_sub+'</div>'
+         +'<div class="cnt-ctrl">'
+         +'<button class="cnt-btn" onclick="'+ct_m+'">−</button>'
+         +'<div class="cnt-val" id="cnt-'+k+'">0</div>'
+         +'<button class="cnt-btn" onclick="'+ct_p+'">+</button>'
+         +'<div class="cnt-rate">×'+item.rate+' pts</div>'
+         +'</div></div>'
+         +'<div class="cnttext-lbl">Client name(s):</div>'
+         +'<input class="cnttext-field" type="text" id="txt-'+k+'" placeholder="'+ct_ph+'" />'
+         +'</div>';
+  }
+  if(item.type==='brand'){
+    const ki=`${who}_brand_ip_${cat}`, kl=`${who}_brand_ls_${cat}`;
+    return `<div class="brand-grp">
+      <div class="brand-q">${item.q}</div>
+      <div class="brand-items">
+        <div class="brand-item"><div class="brand-lbl">In-person promotions</div>
+          <div class="cnt-ctrl">
+            <button class="cnt-btn" onclick="stepCnt('${ki}',-1,10,'${who}','${cat}')">−</button>
+            <div class="cnt-val" id="cnt-${ki}">0</div>
+            <button class="cnt-btn" onclick="stepCnt('${ki}',1,10,'${who}','${cat}')">+</button>
+            <div class="cnt-rate">×10 pts</div>
+          </div></div>
+        <div class="brand-item"><div class="brand-lbl">Social media posts liked & shared</div>
+          <div class="cnt-ctrl">
+            <button class="cnt-btn" onclick="stepCnt('${kl}',-1,2,'${who}','${cat}')">−</button>
+            <div class="cnt-val" id="cnt-${kl}">0</div>
+            <button class="cnt-btn" onclick="stepCnt('${kl}',1,2,'${who}','${cat}')">+</button>
+            <div class="cnt-rate">×2 pts</div>
+          </div></div>
+      </div></div>`;
+  }
+  if(item.type==='rating5'){
+    const btns=[1,2,3,4,5].map(n=>`<button class="rbtn" id="rb-${k}-${n}" onclick="pickRating('${k}',${n},'${who}','${cat}')">${n}</button>`).join('');
+    return `<div class="rat-row"><div class="rat-q">${item.q}</div>${item.desc?'<div class="rat-desc">'+item.desc+'</div>':''}<div class="rat-scale"><span class="rat-pole">Low</span><div class="rat-btns">${btns}</div><span class="rat-pole">High</span></div></div>`;
+  }
+  // CHARACTER — default to 'base' (1 pt)
+  const defaultSel = charDefaults[k] !== undefined ? charDefaults[k] : 'base';
+  if(charDefaults[k]===undefined){ charDefaults[k]='base'; uState[k]='base'; }
+  return `<div class="char-row">
+    <div class="char-txt">${item.q}</div>
+    <div class="char-opts">
+      <button class="chbtn ${defaultSel==='base'?'sel-base':''}" id="ch-${k}-base"  onclick="pickChar('${k}','base','${who}','${cat}')">1 pt</button>
+      <button class="chbtn ${defaultSel==='plus'?'sel-plus':''}" id="ch-${k}-plus"  onclick="pickChar('${k}','plus','${who}','${cat}')">+1</button>
+      <button class="chbtn ${defaultSel==='minus'?'sel-minus':''}" id="ch-${k}-minus" onclick="pickChar('${k}','minus','${who}','${cat}')">−1</button>
+    </div></div>`;
+}
+
+// ── INTERACTIONS ──────────────────────────────────────────────
+function getStore(w){ return w==='s'?sState:uState; }
+function getCnts(w){ return w==='s'?sCounts:uCounts; }
+
+function pickOpt(k,pts,idx,total,who,cat){
+  getStore(who)[k]=pts;
+  for(let i=0;i<total;i++){const e=document.getElementById(`opt-${k}-${i}`);if(e){e.classList.remove('sel-s','sel-u');if(i===idx)e.classList.add(who==='s'?'sel-s':'sel-u');}}
+  who==='s'?updateStaffRes():updateFinal();
+}
+function stepCnt(k,d,rate,who,cat){
+  const c=getCnts(who); c[k]=Math.max(0,(c[k]||0)+d);
+  const e=document.getElementById('cnt-'+k); if(e) e.textContent=c[k];
+  who==='s'?updateStaffRes():updateFinal();
+}
+function pickRating(k,v,who,cat){
+  getStore(who)[k]=v;
+  for(let i=1;i<=5;i++){const e=document.getElementById(`rb-${k}-${i}`);if(e)e.classList.toggle('sel',i===v);}
+  updateFinal();
+}
+function pickChar(k,mode,who,cat){
+  charDefaults[k]=mode; getStore(who)[k]=mode;
+  ['base','plus','minus'].forEach(m=>{const e=document.getElementById(`ch-${k}-${m}`);if(e)e.className='chbtn'+(m===mode?' sel-'+m:'');});
+  updateFinal();
+}
+function toggleBonus(t){
+  bonus[t]=!bonus[t];
+  const e=document.getElementById('bopt-'+t);
+  if(t==='c') e.classList.toggle('sel-p',bonus[t]);
+  else e.classList.toggle('sel-m',bonus[t]);
+  updateFinal();
+}
+function updateAll(){ updateStaffRes(); }
+
+// ── SCORING ───────────────────────────────────────────────────
+function scoreStaff(cat){
+  const cfg=DIV[curDiv][cat]; let raw=0;
+  cfg.sections.forEach(sec=>sec.items.forEach(item=>{
+    const k=`s_${cat}_${item.id}`;
+    if(item.type==='choice') raw+=sState[k]||0;
+    if(item.type==='count')  raw+=(sCounts[k]||0)*item.rate;
+    if(item.type==='brand'){ raw+=(sCounts[`s_brand_ip_${cat}`]||0)*10; raw+=(sCounts[`s_brand_ls_${cat}`]||0)*2; }
+  }));
+  return Math.min(raw, cfg.cap);
+}
+function scoreSup(cat){
+  const cfg=DIV[curDiv][cat];
+  if(cat==='character'){
+    let pts=0;
+    cfg.sections[0].items.forEach(item=>{
+      const k=`u_${cat}_${item.id}`, v=charDefaults[k]||'base';
+      if(v==='base') pts+=1;
+      else if(v==='plus') pts+=2;
+      // minus = 0
+    });
+    return Math.max(0,Math.min(pts,20));
+  }
+  if(cat==='competency'){
+    const items=cfg.sections[0].items; let sum=0;
+    items.forEach(item=>{ sum+=uState[`u_${cat}_${item.id}`]||0; });
+    return Math.min(Math.round((sum/items.length)*5),25);
+  }
+  return 0;
+}
+
+// ── UPDATE STAFF RESULT ───────────────────────────────────────
+function updateStaffRes(){
+  const com=scoreStaff('commitment'), con=scoreStaff('contribution'), tot=com+con;
+  const pe=id=>{ const e=document.getElementById(id); if(e) e.textContent=(id.includes('commitment')?com:con)+' pts'; };
+  const p=document.getElementById('pill-s-commitment'); if(p) p.textContent=com+' pts';
+  const p2=document.getElementById('pill-s-contribution'); if(p2) p2.textContent=con+' pts';
+  const _supName=document.getElementById('sup-name');
+  const n=(_supName&&_supName.value.trim())||document.getElementById('emp-name').value.trim()||'—';
+  const _supPer=document.getElementById('sup-period');
+  const pr=(_supPer&&_supPer.value.trim())||document.getElementById('eval-period').value.trim()||'—';
+  const dl=curDiv==='admin'?'Admin & Supporting':curDiv.charAt(0).toUpperCase()+curDiv.slice(1);
+  document.getElementById('s-res-name').textContent=n;
+  document.getElementById('s-res-meta').textContent=pr+' · '+dl+' Division';
+  document.getElementById('s-res-pts').textContent=tot;
+  document.getElementById('s-prog').style.width=Math.min((tot/85)*100,100)+'%';
+  document.getElementById('s-chips').innerHTML=`
+    <div class="chip"><div class="chip-name">Commitment</div><div class="chip-val">${com}</div><div class="chip-max">/ 50</div></div>
+    <div class="chip"><div class="chip-name">Contribution</div><div class="chip-val">${con}</div><div class="chip-max">/ 35</div></div>
+    <div class="chip dim"><div class="chip-name">Competency</div><div class="chip-val">—</div><div class="chip-max">superior</div></div>
+    <div class="chip dim"><div class="chip-name">Character</div><div class="chip-val">—</div><div class="chip-max">superior</div></div>`;
+}
+
+// ── UPDATE FINAL ──────────────────────────────────────────────
+function updateFinal(){
+  const com=scoreStaff('commitment'), con=scoreStaff('contribution');
+  const comp=scoreSup('competency'), cha=scoreSup('character');
+  const p1=document.getElementById('pill-u-competency'); if(p1) p1.textContent=comp+' pts';
+  const p2=document.getElementById('pill-u-character');  if(p2) p2.textContent=cha+' pts';
+  const comW=(com/50)*50, conW=(con/35)*35, compW=(comp/25)*5, chaW=(cha/24)*10;
+  let tot=comW+conW+compW+chaW;
+  if(bonus.c) tot+=5; if(bonus.m) tot-=5;
+  tot=Math.max(0,Math.min(tot,110));
+  const t=Math.round(tot*10)/10;
+  const _supName=document.getElementById('sup-name');
+  const n=(_supName&&_supName.value.trim())||document.getElementById('emp-name').value.trim()||'—';
+  const _supPer=document.getElementById('sup-period');
+  const pr=(_supPer&&_supPer.value.trim())||document.getElementById('eval-period').value.trim()||'—';
+  const dl=curDiv==='admin'?'Admin & Supporting':curDiv.charAt(0).toUpperCase()+curDiv.slice(1);
+  document.getElementById('u-res-name').textContent=n;
+  document.getElementById('u-res-meta').textContent=pr+' · '+dl+' Division';
+  document.getElementById('u-res-total').textContent=t.toFixed(1);
+  document.getElementById('u-prog').style.width=Math.min(t,100)+'%';
+  let g='—',gc='',gr='Complete above';
+  if(t>=85){g='A';gc='ga';gr='85%+ — Excellent';}
+  else if(t>=70){g='B';gc='gb';gr='70–84% — Good';}
+  else if(t>=60){g='C';gc='gc';gr='60–69% — Satisfactory';}
+  else if(t>0){g='D';gc='gd';gr='Below 60%';}
+  const gl=document.getElementById('u-grade'); gl.textContent=g; gl.className='grade-big '+gc;
+  document.getElementById('u-grade-range').textContent=gr;
+  document.getElementById('u-chips').innerHTML=`
+    <div class="chip"><div class="chip-name">Commitment</div><div class="chip-val">${com}</div><div class="chip-max">/ 50</div></div>
+    <div class="chip"><div class="chip-name">Contribution</div><div class="chip-val">${con}</div><div class="chip-max">/ 35</div></div>
+    <div class="chip"><div class="chip-name">Competency</div><div class="chip-val">${comp}</div><div class="chip-max">/ 25</div></div>
+    <div class="chip"><div class="chip-name">Character</div><div class="chip-val">${cha}</div><div class="chip-max">/ 20</div></div>`;
+  return {com,con,comp,cha,tot:t,g,n,pr,dl,bonusVal:(bonus.c?5:0)-(bonus.m?5:0)};
+}
+
+// ── SUBMIT TO SHEETS ──────────────────────────────────────────
+async function submitToSheets(){
+  if(!SHEETS_URL){ showToast('Please connect Google Sheets first','error'); return; }
+  const d=updateFinal();
+  if(!d.n||d.n==='—'){ showToast('Please enter staff name first','error'); return; }
+  if(!d.pr||d.pr==='—'){ showToast('Please enter assessment period first','error'); return; }
+  const btn=document.getElementById('submit-btn');
+  btn.disabled=true; btn.textContent='Saving...';
+  try{
+    const payload={action:'submit',data:{
+      name:d.n, division:d.dl+' Division', period:d.pr,
+      commitment:scoreStaff('commitment'), contribution:scoreStaff('contribution'),
+      competency:scoreSup('competency'), character:scoreSup('character'),
+      bonus:d.bonusVal, total:d.tot, grade:d.g
+    }};
+    const res=await fetch(SHEETS_URL,{method:'POST',body:JSON.stringify(payload)});
+    const json=await res.json();
+    if(json.ok){ showToast('✓ Saved to Google Sheets successfully!','success'); }
+    else { showToast('Error: '+json.error,'error'); }
+  } catch(e){ showToast('Network error — check your Sheets URL','error'); }
+  btn.disabled=false; btn.innerHTML='💾 &nbsp;Submit & Save to Google Sheets';
+}
+
+// ── FETCH HISTORY ─────────────────────────────────────────────
+async function fetchHistory(){
+  if(!SHEETS_URL){ showToast('Please connect Google Sheets first','error'); return; }
+  const name=document.getElementById('hist-name').value.trim();
+  if(!name){ showToast('Please enter your name','error'); return; }
+  const wrap=document.getElementById('hist-results');
+  wrap.innerHTML='<div class="hist-empty"><div class="hist-empty-icon">⏳</div><div>Loading...</div></div>';
+  try{
+    const res=await fetch(`${SHEETS_URL}?action=history&name=${encodeURIComponent(name)}`);
+    const json=await res.json();
+    if(!json.ok){ wrap.innerHTML='<div class="hist-empty"><div class="hist-empty-icon">⚠️</div><div>Error: '+json.error+'</div></div>'; return; }
+    const recs=json.records;
+    if(!recs||recs.length===0){
+      wrap.innerHTML='<div class="hist-empty"><div class="hist-empty-icon">🔍</div><div>No records found for <strong>'+name+'</strong></div></div>'; return;
+    }
+    renderHistory(name, recs);
+  } catch(e){ wrap.innerHTML='<div class="hist-empty"><div class="hist-empty-icon">⚠️</div><div>Could not connect to Google Sheets</div></div>'; }
+}
+
+function renderHistory(name, recs){
+  const wrap=document.getElementById('hist-results');
+  // Yearly summary
+  const sum=recs.reduce((a,r)=>a+parseFloat(r.total||0),0);
+  const avg=recs.length>0?Math.round((sum/recs.length)*10)/10:0;
+  const yGrade=sum>=(85*recs.length)?'A':sum>=(70*recs.length)?'B':sum>=(60*recs.length)?'C':'D';
+  const gpClass={'A':'gp-a','B':'gp-b','C':'gp-c','D':'gp-d'};
+
+  let barsHTML='';
+  recs.forEach(r=>{
+    const pct=Math.min((parseFloat(r.total||0)/100)*100,100);
+    barsHTML+=`<div class="mbar-row">
+      <div class="mbar-lbl">${r.period}</div>
+      <div class="mbar-track"><div class="mbar-fill" style="width:${pct}%"></div></div>
+      <div class="mbar-score">${parseFloat(r.total||0).toFixed(1)}</div>
+    </div>`;
+  });
+
+  let tableRows=recs.map(r=>`
+    <tr>
+      <td>${r.period}</td>
+      <td>${r.division}</td>
+      <td>${r.commitment}</td>
+      <td>${r.contribution}</td>
+      <td>${r.competency}</td>
+      <td>${r.character}</td>
+      <td>${parseFloat(r.total||0).toFixed(1)}</td>
+      <td><span class="grade-pill ${gpClass[r.grade]||'gp-d'}">${r.grade}</span></td>
+    </tr>`).join('');
+
+  wrap.innerHTML=`
+    <div class="yearly-card">
+      <div class="yearly-title">📈 Yearly Summary — ${name}</div>
+      <div class="yearly-grid">
+        <div class="yc"><div class="yc-lbl">Months Assessed</div><div class="yc-val">${recs.length}</div><div class="yc-sub">of 12</div></div>
+        <div class="yc"><div class="yc-lbl">Sum of Scores</div><div class="yc-val">${Math.round(sum*10)/10}</div><div class="yc-sub">total pts</div></div>
+        <div class="yc"><div class="yc-lbl">Monthly Average</div><div class="yc-val">${avg}</div><div class="yc-sub"><span class="grade-pill ${gpClass[yGrade]}">${yGrade}</span></div></div>
+      </div>
+      <div class="month-bars" style="margin-top:16px">${barsHTML}</div>
+    </div>
+    <div style="margin-bottom:1rem;font-size:13px;font-weight:600;color:var(--text)">Monthly Breakdown</div>
+    <div class="hist-table-wrap">
+      <table class="hist-table">
+        <thead><tr><th>Period</th><th>Division</th><th>Commitment</th><th>Contribution</th><th>Competency</th><th>Character</th><th>Total</th><th>Grade</th></tr></thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+    </div>`;
+}
+
+// ── RESET ─────────────────────────────────────────────────────
+function resetAll(){
+  sState={}; sCounts={}; uState={}; uCounts={}; charDefaults={};
+  bonus={c:false,m:false};
+  document.getElementById('emp-name').value='';
+  document.getElementById('eval-period').value='';
+  document.getElementById('bopt-c').classList.remove('sel-p');
+  document.getElementById('bopt-m').classList.remove('sel-m');
+  renderStaff(); renderSup();
+  gotoPhase('staff');
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(msg, type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast '+(type||'');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+renderStaff();
+renderSup();
+
+// ── COUNTTEXT in buildItem (override) ───────────────────────
+// injected via patch below
+
+// ── PIN ─────────────────────────────────────────────────────
+var pinBuffer="";
+var pinTarget=null;
+function openPinModal(t){var s=localStorage.getItem("mg_pms_pin")||"";pinTarget=t;pinBuffer="";updatePinDots();document.getElementById("pin-errmsg").textContent="";var ns=document.getElementById("pin-noset"),kp=document.getElementById("pin-keypad"),dt=document.getElementById("pin-dots");if(!s){ns.style.display="block";kp.style.display="none";dt.style.display="none";}else{ns.style.display="none";kp.style.display="grid";dt.style.display="flex";}document.getElementById("pin-overlay").classList.add("open");}
+function closePinModal(){document.getElementById("pin-overlay").classList.remove("open");pinBuffer="";updatePinDots();}
+function pinKey(d){if(pinBuffer.length>=4)return;pinBuffer+=d;updatePinDots();if(pinBuffer.length===4)setTimeout(checkPin,130);}
+function pinDel(){pinBuffer=pinBuffer.slice(0,-1);updatePinDots();document.getElementById("pin-errmsg").textContent="";setPinDotState("normal");}
+function updatePinDots(){for(var i=0;i<4;i++){var d=document.getElementById("pd"+i);if(d){d.classList.toggle("filled",i<pinBuffer.length);d.classList.remove("err");}}}
+function setPinDotState(s){for(var i=0;i<4;i++){var d=document.getElementById("pd"+i);if(d)d.classList.toggle("err",s==="error");}}
+function checkPin(){var s=localStorage.getItem("mg_pms_pin")||"";if(pinBuffer===s){closePinModal();if(pinTarget)activatePhase(pinTarget);}else{setPinDotState("error");document.getElementById("pin-errmsg").textContent="Incorrect PIN. Try again.";setTimeout(function(){pinBuffer="";updatePinDots();setPinDotState("normal");document.getElementById("pin-errmsg").textContent="";},900);}}
+function savePin(){var v=document.getElementById("sps-input").value.trim();if(v.length!==4||!/^[0-9]{4}$/.test(v)){showToast("PIN must be exactly 4 digits","error");return;}localStorage.setItem("mg_pms_pin",v);document.getElementById("sps-input").value="";updatePinStatus();showToast("Superior PIN saved","success");}
+function clearPin(){localStorage.removeItem("mg_pms_pin");document.getElementById("sps-input").value="";updatePinStatus();showToast("PIN cleared","");}
+function updatePinStatus(){var el=document.getElementById("sps-status");if(!el)return;var p=localStorage.getItem("mg_pms_pin")||"";el.innerHTML=p?"<span style='color:var(--green);font-weight:600'>PIN is set (****)</span>":"<span style='color:var(--amber);font-weight:600'>No PIN set</span>";}
+
+// ── activatePhase (replaces gotoPhase for sup) ───────────────
+function activatePhase(p){["staff","sup","hist"].forEach(function(x){document.getElementById("panel-"+x).classList.toggle("active",x===p);document.getElementById("tab-"+x).className="ptab"+(x===p?" act-"+x:"");});if(p==="sup")loadPending();}
+
+// ── STAFF SUBMIT ─────────────────────────────────────────────
+var staffRowId=null;
+var staffTimestamp="";
+async function staffSubmit(){if(!SHEETS_URL){showToast("Connect Google Sheets first","error");return;}var nm=document.getElementById("emp-name").value.trim(),pr=document.getElementById("eval-period").value.trim();if(!nm){showToast("Please enter your name","error");return;}if(!pr){showToast("Please enter the period","error");return;}var cn={};document.querySelectorAll("[id^='txt-s_']").forEach(function(e){if(e.value.trim())cn[e.id.replace("txt-s_","")]=e.value.trim();});var btn=document.getElementById("staff-submit-btn");btn.disabled=true;btn.textContent="Saving...";try{var rs=await fetch(SHEETS_URL,{method:"POST",body:JSON.stringify({action:"staff_submit",data:{name:nm,division:getDivLabel(),period:pr,commitment:scoreStaff("commitment"),contribution:scoreStaff("contribution"),clientNames:JSON.stringify(cn)}})});var js=await rs.json();if(js.ok){staffRowId=js.rowId;staffTimestamp=js.timestamp||"";document.getElementById("submitted-banner").style.display="block";document.getElementById("staff-submit-btn").style.display="none";showToast("Self-assessment submitted","success");}else{showToast("Error: "+js.error,"error");}}catch(e){showToast("Network error","error");}btn.disabled=false;btn.textContent="Submit Self-Assessment";}
+function editStaffSubmission(){document.getElementById("submitted-banner").style.display="none";document.getElementById("staff-submit-btn").style.display="flex";}
+function getDivLabel(){return curDiv==="admin"?"Admin & Supporting Division":(curDiv.charAt(0).toUpperCase()+curDiv.slice(1))+" Division";}
+
+// ── PENDING LIST ─────────────────────────────────────────────
+async function loadPending(){var el=document.getElementById("pending-list");if(!SHEETS_URL){el.innerHTML='<div class="pending-empty">Connect Google Sheets via Settings first</div>';return;}el.innerHTML='<div class="pending-empty">Loading...</div>';try{var rs=await fetch(SHEETS_URL+"?action=pending");var js=await rs.json();if(js.ok)renderPending(js.records);else el.innerHTML='<div class="pending-empty">Error: '+js.error+'</div>';}catch(e){el.innerHTML='<div class="pending-empty">Could not connect</div>';}}
+async function searchPending(){var q=document.getElementById("sup-search").value.trim();if(!q){loadPending();return;}var el=document.getElementById("pending-list");el.innerHTML='<div class="pending-empty">Searching...</div>';try{var rs=await fetch(SHEETS_URL+"?action=search_pending&name="+encodeURIComponent(q));var js=await rs.json();if(js.ok)renderPending(js.records);else el.innerHTML='<div class="pending-empty">Error: '+js.error+'</div>';}catch(e){el.innerHTML='<div class="pending-empty">Network error</div>';}}
+function formatPeriod(p){
+  if(!p) return '';
+  // Convert ISO timestamp to readable e.g. "2026-04-30T16:00:00.000Z" -> "Apr 2026"
+  if(p.indexOf('T')>-1){
+    try{
+      var d=new Date(p);
+      return d.toLocaleDateString('en-MY',{month:'short',year:'numeric'});
+    }catch(e){}
+  }
+  return p;
+}
+var _pendingRecords=[];
+function renderPending(recs){
+  var el=document.getElementById("pending-list");
+  if(!recs||recs.length===0){el.innerHTML='<div class="pending-empty">No pending submissions</div>';return;}
+  _pendingRecords=recs;
+  var out="";
+  recs.forEach(function(r,i){
+    var init=(r.name||"?").charAt(0).toUpperCase();
+    var pts=(parseInt(r.commitment)||0)+(parseInt(r.contribution)||0);
+    var period=formatPeriod(r.period);
+    out+='<div class="pending-item" onclick="selectPending(this,'+i+')">'
+       +'<div class="pi-av">'+init+'</div>'
+       +'<div class="pi-info"><div class="pi-name">'+r.name+'</div>'
+       +'<div class="pi-meta">'+r.division+' &middot; '+period+'</div></div>'
+       +'<div><div class="pi-pts">'+pts+' pts</div><div class="pi-ptslbl">self-assessment</div></div>'
+       +'<span class="pi-badge">Pending</span></div>';
+  });
+  el.innerHTML=out;
+}
+function selectPending(el,idx){var r=_pendingRecords[idx];if(!r){console.error("No record at index",idx);return;}staffRowId=r.rowId;staffTimestamp=r.timestamp||"";var dl=(r.division||"").toLowerCase();curDiv=dl.indexOf("design")>-1?"design":dl.indexOf("admin")>-1?"admin":"project";document.getElementById("sup-name").value=r.name||"";document.getElementById("sup-div").value=r.division||"";document.getElementById("sup-period").value=formatPeriod(r.period)||r.period||"";var com=parseInt(r.commitment)||0,con=parseInt(r.contribution)||0;document.getElementById("sup-staff-sum").innerHTML='<div class="ss-chip"><div class="ss-lbl">Commitment</div><div class="ss-val" id="sup-com-val">'+com+'</div><div class="ss-max">/ 50 pts</div></div><div class="ss-sep"></div><div class="ss-chip"><div class="ss-lbl">Contribution</div><div class="ss-val" id="sup-con-val">'+con+'</div><div class="ss-max">/ 35 pts</div></div><div class="ss-sep"></div><div class="ss-chip"><div class="ss-lbl">Self-Assessment</div><div class="ss-val">'+( com+con)+'</div><div class="ss-max">/ 85 pts</div></div>';supState={};charDefaults={};bonus={c:false,m:false};document.getElementById("bopt-c").classList.remove("sel-p");document.getElementById("bopt-m").classList.remove("sel-m");document.querySelectorAll(".pending-item").forEach(function(x){x.classList.remove("sel");});el.classList.add("sel");document.getElementById("sup-review-section").style.display="block";renderSuperiorCats();document.getElementById("sup-review-section").scrollIntoView({behavior:"smooth",block:"start"});}
+
+// ── SUPERIOR SUBMIT ──────────────────────────────────────────
+async function superiorSubmit(){if(!SHEETS_URL){showToast("Connect Google Sheets first","error");return;}if(!staffRowId){showToast("No staff record selected","error");return;}var d=updateFinal();var btn=document.getElementById("submit-btn");btn.disabled=true;btn.textContent="Saving...";try{var comEl=document.getElementById("sup-com-val"),conEl=document.getElementById("sup-con-val");var rs=await fetch(SHEETS_URL,{method:"POST",body:JSON.stringify({action:"superior_submit",data:{rowId:staffRowId,timestampStaff:staffTimestamp,name:document.getElementById("sup-name").value,division:document.getElementById("sup-div").value,period:document.getElementById("sup-period").value,commitment:comEl?comEl.textContent:0,contribution:conEl?conEl.textContent:0,competency:scoreSup("competency"),character:scoreSup("character"),bonus:d.bonusVal,total:d.tot,grade:d.g}})});var js=await rs.json();if(js.ok){showToast("Assessment finalised and saved","success");document.getElementById("sup-review-section").style.display="none";staffRowId=null;setTimeout(loadPending,800);}else{showToast("Error: "+js.error,"error");}}catch(e){showToast("Network error","error");}btn.disabled=false;btn.innerHTML="Finalise &amp; Save Assessment";}
+
+
+// ── SETTINGS MODAL ───────────────────────────────────────────
+function openSettings(){updatePinStatus();updateModalStatus();document.getElementById("modal-url").value=SHEETS_URL||"";document.getElementById("settings-overlay").classList.add("open");setTimeout(function(){document.getElementById("modal-url").focus();},200);}
+function closeSettings(){document.getElementById("settings-overlay").classList.remove("open");}
+function updateModalStatus(){var s=document.getElementById("modal-status"),btn=document.getElementById("settings-btn");if(SHEETS_URL){s.className="modal-status connected";s.textContent="Connected: "+SHEETS_URL.slice(0,50)+(SHEETS_URL.length>50?"...":"");btn.className="settings-btn connected";btn.textContent="Sheets: Connected";}else{s.className="modal-status disconnected";s.textContent="Not connected";btn.className="settings-btn";btn.innerHTML="&#9881; Settings";}}
+function saveFromModal(){var v=document.getElementById("modal-url").value.trim();if(!v){showToast("Please enter a URL","error");return;}if(v.indexOf("script.google.com")===-1){showToast("That does not look like a Google Apps Script URL","error");return;}SHEETS_URL=v;localStorage.setItem("mg_pms_sheets_url",v);updateModalStatus();closeSettings();showToast("Connected to Google Sheets","success");}
+function clearSheetUrl(){SHEETS_URL="";localStorage.removeItem("mg_pms_sheets_url");updateModalStatus();showToast("Disconnected","");}
+window.addEventListener("DOMContentLoaded",function(){updateModalStatus();updatePinStatus();});
+
+</script>
+</body>
+</html>
